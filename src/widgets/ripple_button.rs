@@ -35,6 +35,8 @@ pub struct RippleButton<'a, Message> {
     on_middle_press: Option<Message>,
     on_release: Option<Message>,
     colors: Option<RippleButtonColors>,
+    radius: Option<f32>,
+    radius_toggled: Option<f32>,
     override_content_color: bool,
 }
 
@@ -52,6 +54,8 @@ pub fn ripple_button<'a, Message: 'a>(
         on_middle_press: None,
         on_release: None,
         colors: None,
+        radius: None,
+        radius_toggled: None,
         override_content_color: true,
     }
 }
@@ -105,6 +109,16 @@ impl<'a, Message> RippleButton<'a, Message> {
 
     pub fn colors(mut self, colors: RippleButtonColors) -> Self {
         self.colors = Some(colors);
+        self
+    }
+
+    pub fn radius(mut self, radius: f32) -> Self {
+        self.radius = Some(radius);
+        self
+    }
+
+    pub fn radius_toggled(mut self, radius: f32) -> Self {
+        self.radius_toggled = Some(radius);
         self
     }
 
@@ -277,9 +291,9 @@ impl<'a, Message: Clone + 'a> Widget<Message, iced::Theme, iced::Renderer>
 
         let height = layout.bounds().height;
         let radius = if self.toggled {
-            height / 4.0
+            self.radius_toggled.unwrap_or(height / 4.0)
         } else {
-            height / 2.0
+            self.radius.unwrap_or(height / 2.0)
         };
 
         renderer.fill_quad(
