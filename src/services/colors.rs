@@ -1,17 +1,24 @@
-use std::{
-    fs,
-    path::Path,
-    sync::{LazyLock, RwLock},
-};
-
 use iced::{
     Background, Color,
     futures::{SinkExt, StreamExt, channel::mpsc},
 };
 use notify::{EventKind, RecursiveMode, Watcher};
 use serde::Deserialize;
+use std::{
+    env, fs,
+    path::PathBuf,
+    sync::{LazyLock, RwLock},
+};
 
-const PATH: &str = "/home/Starfy/Documents/colors.json";
+static COLORS_PATH: LazyLock<PathBuf> = LazyLock::new(|| {
+    let config_dir = env::var_os("XDG_CONFIG_HOME")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
+        .unwrap_or_default();
+
+    config_dir.join("flowy").join("colors.toml")
+});
 static COLORS: LazyLock<RwLock<Colors>> = LazyLock::new(|| {
     RwLock::new(Colors::load().unwrap_or_else(|err| {
         eprintln!("Failed to load colors, using defaults: {err}");
@@ -357,7 +364,7 @@ impl Colors {
                             let ours = event
                                 .paths
                                 .iter()
-                                .any(|p| p.file_name() == Path::new(PATH).file_name());
+                                .any(|path| path.file_name() == COLORS_PATH.file_name());
 
                             if changed && ours {
                                 let _ = tx.unbounded_send(());
@@ -366,7 +373,8 @@ impl Colors {
                     })
                     .expect("failed to create file watcher");
 
-                let folder = Path::new(PATH).parent().unwrap();
+                let folder = COLORS_PATH.parent().unwrap();
+                let _ = fs::create_dir_all(folder);
                 watcher
                     .watch(folder, RecursiveMode::NonRecursive)
                     .expect("failed to watch the colours folder");
@@ -379,8 +387,8 @@ impl Colors {
     }
 
     fn load() -> Result<Self, String> {
-        let json = fs::read_to_string(PATH).map_err(|e| e.to_string())?;
-        serde_json::from_str(&json).map_err(|e| e.to_string())
+        let text = fs::read_to_string(&*COLORS_PATH).map_err(|error| error.to_string())?;
+        toml::from_str(&text).map_err(|error| error.to_string())
     }
 }
 
