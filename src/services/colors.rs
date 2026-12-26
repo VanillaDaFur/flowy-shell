@@ -354,36 +354,40 @@ impl Colors {
     pub fn watch() -> iced::Subscription<()> {
         iced::Subscription::run(|| {
             iced::stream::channel(1, async |mut output| {
-                let (tx, mut rx) = mpsc::unbounded();
+                let (change_sender, mut change_receiver) = mpsc::unbounded();
+                let _watcher = Self::watch_colors_file(change_sender);
 
-                let mut watcher =
-                    notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
-                        if let Ok(event) = event {
-                            let changed =
-                                matches!(event.kind, EventKind::Create(_) | EventKind::Modify(_));
-                            let ours = event
-                                .paths
-                                .iter()
-                                .any(|path| path.file_name() == COLORS_PATH.file_name());
-
-                            if changed && ours {
-                                let _ = tx.unbounded_send(());
-                            }
-                        }
-                    })
-                    .expect("failed to create file watcher");
-
-                let folder = COLORS_PATH.parent().unwrap();
-                let _ = fs::create_dir_all(folder);
-                watcher
-                    .watch(folder, RecursiveMode::NonRecursive)
-                    .expect("failed to watch the colours folder");
-
-                while rx.next().await.is_some() {
+                while change_receiver.next().await.is_some() {
                     let _ = output.send(()).await;
                 }
             })
         })
+    }
+
+    fn watch_colors_file(change_sender: mpsc::UnboundedSender<()>) -> notify::RecommendedWatcher {
+        let mut watcher =
+            notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+                let Ok(event) = event else { return };
+
+                let is_change = matches!(event.kind, EventKind::Create(_) | EventKind::Modify(_));
+                let is_colors_file = event
+                    .paths
+                    .iter()
+                    .any(|path| path.file_name() == COLORS_PATH.file_name());
+
+                if is_change && is_colors_file {
+                    let _ = change_sender.unbounded_send(());
+                }
+            })
+            .expect("failed to create file watcher");
+
+        let folder = COLORS_PATH.parent().unwrap();
+        let _ = fs::create_dir_all(folder);
+        watcher
+            .watch(folder, RecursiveMode::NonRecursive)
+            .expect("failed to watch the colours folder");
+
+        watcher
     }
 
     fn load() -> Result<Self, String> {
