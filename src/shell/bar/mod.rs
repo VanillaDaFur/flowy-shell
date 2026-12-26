@@ -10,7 +10,6 @@ use iced::{
     alignment::Horizontal,
     widget::{Space, container, stack},
     window,
-    padding
 };
 use iced_exwlshell::reexport::NewLayerShellSettings;
 use shape::Shape;
@@ -128,7 +127,6 @@ impl Bar {
         container(content)
             .width(width as f32)
             .height(Length::Fill)
-            .padding(padding::top(Self::BAR_TOP_SIZE as f32 / 2.0))
             .align_x(Horizontal::Center)
             .style(|_theme| container::Style {
                 background: Some(Colors::get().background.into()),

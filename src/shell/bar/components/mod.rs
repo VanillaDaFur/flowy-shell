@@ -1,8 +1,10 @@
 pub mod clock;
 pub mod info_area;
+pub mod launcher_button;
 pub mod layout;
 pub mod workspaces;
 
+use super::Bar;
 use iced::{
     Element, Length, Subscription, Task,
     alignment::{Horizontal, Vertical},
@@ -12,6 +14,7 @@ use iced::{
 #[derive(Default)]
 pub struct Components {
     clock: clock::Clock,
+    launcher: launcher_button::LauncherButton,
 }
 
 #[derive(Debug, Clone)]
@@ -19,6 +22,7 @@ pub enum Message {
     Clock(clock::Message),
     Layout(layout::Message),
     Workspaces(workspaces::Message),
+    Launcher(launcher_button::Message),
 }
 
 impl Components {
@@ -30,6 +34,7 @@ impl Components {
             }
             Message::Layout(msg) => layout::update(msg).map(Message::Layout),
             Message::Workspaces(msg) => workspaces::update(msg).map(Message::Workspaces),
+            Message::Launcher(msg) => self.launcher.update(msg).map(Message::Launcher),
         }
     }
 
@@ -57,12 +62,20 @@ impl Components {
     }
 
     pub fn vertical_content(&self) -> Element<'_, Message> {
-        let top_items = column![workspaces::view().map(Message::Workspaces)];
+        let top_items = column![
+            self.launcher.view().map(Message::Launcher),
+            workspaces::view().map(Message::Workspaces),
+        ]
+        .spacing(6.0)
+        .align_x(Horizontal::Center);
 
         let top_container = container(top_items)
             .height(Length::Fill)
             .width(Length::Fill)
-            .center_x(Length::Fill);
+            .center_x(Length::Fill)
+            .padding(iced::padding::top(
+                (Bar::BAR_TOP_SIZE as f32 - launcher_button::LauncherButton::SIZE as f32) / 2.0,
+            ));
 
         stack![top_container].into()
     }
