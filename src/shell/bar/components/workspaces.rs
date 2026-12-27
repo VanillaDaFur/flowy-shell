@@ -15,6 +15,7 @@ pub struct WorkspacesWidget;
 #[derive(Debug, Clone)]
 pub enum Message {
     Switch(i32),
+    SwitchSpecial(String),
     Switched,
 }
 
@@ -26,6 +27,11 @@ impl WorkspacesWidget {
             Message::Switch(id) => {
                 Task::perform(Workspaces::switch_workspace(id), |_| Message::Switched)
             }
+            Message::SwitchSpecial(address) => {
+                Task::perform(Workspaces::switch_to_special(address), |_| {
+                    Message::Switched
+                })
+            }
             Message::Switched => Task::none(),
         }
     }
@@ -35,29 +41,55 @@ impl WorkspacesWidget {
         let workspaces = Workspaces::get();
 
         let items = workspaces.workspaces.iter().map(|workspace| {
+            let workspace_id = workspace.id.unwrap_or(-1);
+            let is_special = workspace_id < 0;
+
             let indicator_color: Color = if workspace.focused {
+                colors.primary.into()
+            } else if is_special {
                 colors.tertiary.into()
             } else {
                 colors.surface_container_high.into()
             };
 
-            let number = container(
-                text(workspace.id.to_string())
+            let label = if is_special {
+                let bare_name = workspace
+                    .address
+                    .strip_prefix("special:")
+                    .unwrap_or("S");
+                bare_name
+                    .chars()
+                    .take(1)
+                    .flat_map(char::to_uppercase)
+                    .collect()
+            } else {
+                workspace_id.to_string()
+            };
+            let identificator = container(
+                text(label)
                     .color(colors.on_surface)
                     .font(Font::with_name("Readex Pro"))
                     .size(18),
             )
             .center(Length::Fill);
 
-            let indicator = container(Self::focused_indicator(workspace.focused, indicator_color))
-                .width(Length::Fill)
-                .height(Length::Fill)
-                .align_x(Horizontal::Right)
-                .align_y(Vertical::Center)
-                .padding(iced::padding::right(3.0));
+            let indicator = container(Self::focused_indicator(
+                workspace.focused,
+                is_special,
+                indicator_color,
+            ))
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .align_x(Horizontal::Right)
+            .align_y(Vertical::Center)
+            .padding(iced::padding::right(3.0));
 
-            ripple_button(stack![number, indicator])
-                .on_press(Message::Switch(workspace.id))
+            ripple_button(stack![identificator, indicator])
+                .on_press(if is_special {
+                    Message::SwitchSpecial(workspace.address.clone())
+                } else {
+                    Message::Switch(workspace_id)
+                })
                 .width(Self::BUTTON_SIZE)
                 .height(Self::BUTTON_SIZE)
                 .radius(Self::BUTTON_SIZE / 4.0)
@@ -72,9 +104,19 @@ impl WorkspacesWidget {
         column(items).spacing(2).into()
     }
 
-    fn focused_indicator<'a, Message: 'a>(is_focused: bool, color: Color) -> Element<'a, Message> {
+    fn focused_indicator<'a, Message: 'a>(
+        is_focused: bool,
+        is_special: bool,
+        color: Color,
+    ) -> Element<'a, Message> {
         let width = 4.0;
-        let height = if is_focused { 16.0 } else { 4.0 };
+        let height = if is_focused {
+            16.0
+        } else if is_special {
+            8.0
+        } else {
+            4.0
+        };
 
         container(Space::new())
             .width(width)

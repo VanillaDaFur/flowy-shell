@@ -5,7 +5,7 @@ pub enum Event {
         id: i32,
     },
     WorkspaceDestroyed {
-        id: i32,
+        key: WorkspaceKey,
     },
     WorkspaceMoved {
         id: i32,
@@ -26,6 +26,21 @@ pub enum Event {
     ConfigReloaded,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub enum WorkspaceKey {
+    Id(i32),
+    Special(String),
+}
+
+impl WorkspaceKey {
+    fn parse(text: &str) -> Self {
+        match text.parse() {
+            Ok(id) => Self::Id(id),
+            Err(_) => Self::Special(text.to_string()),
+        }
+    }
+}
+
 impl Event {
     pub fn parse(line: &str) -> Option<Event> {
         let (event_name, event_data) = line.split_once(">>")?;
@@ -38,9 +53,9 @@ impl Event {
                 })
             }
             "destroyworkspacev2" => {
-                let [id, _name] = Self::split_data(event_data)?;
+                let [key, _name] = Self::split_data(event_data)?;
                 Some(Event::WorkspaceDestroyed {
-                    id: id.parse().ok()?,
+                    key: WorkspaceKey::parse(key),
                 })
             }
             "moveworkspacev2" => {

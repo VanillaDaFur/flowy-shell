@@ -15,6 +15,7 @@ use iced::{
 pub struct Components {
     clock: clock::Clock,
     launcher: launcher_button::LauncherButton,
+    workspaces: workspaces::WorkspacesWidget,
 }
 
 #[derive(Debug, Clone)]
@@ -33,7 +34,10 @@ impl Components {
                 Task::none()
             }
             Message::Layout(msg) => layout::update(msg).map(Message::Layout),
-            Message::Workspaces(msg) => workspaces::update(msg).map(Message::Workspaces),
+            Message::Workspaces(msg) => self
+                .workspaces
+                .update(msg)
+                .map(Message::Workspaces),
             Message::Launcher(msg) => self.launcher.update(msg).map(Message::Launcher),
         }
     }
@@ -64,7 +68,7 @@ impl Components {
     pub fn vertical_content(&self) -> Element<'_, Message> {
         let top_items = column![
             self.launcher.view().map(Message::Launcher),
-            workspaces::view().map(Message::Workspaces),
+            self.workspaces.view().map(Message::Workspaces),
         ]
         .spacing(6.0)
         .align_x(Horizontal::Center);
