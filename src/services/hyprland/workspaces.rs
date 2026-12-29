@@ -82,6 +82,10 @@ impl From<String> for WorkspaceType {
 }
 
 impl Workspace {
+    pub fn is_special(&self) -> bool {
+        self.id.is_none()
+    }
+
     fn matches(&self, key: &WorkspaceKey) -> bool {
         match key {
             WorkspaceKey::Id(id) => self.id == Some(*id),
