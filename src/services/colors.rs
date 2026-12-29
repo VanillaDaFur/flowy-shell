@@ -1,14 +1,15 @@
+use std::{
+    env, fs,
+    path::PathBuf,
+    sync::{LazyLock, RwLock},
+};
+
 use iced::{
     Background, Color,
     futures::{SinkExt, StreamExt, channel::mpsc},
 };
 use notify::{EventKind, RecursiveMode, Watcher};
 use serde::Deserialize;
-use std::{
-    env, fs,
-    path::PathBuf,
-    sync::{LazyLock, RwLock},
-};
 
 static COLORS_PATH: LazyLock<PathBuf> = LazyLock::new(|| {
     let config_dir = env::var_os("XDG_CONFIG_HOME")

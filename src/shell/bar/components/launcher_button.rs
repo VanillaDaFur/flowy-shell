@@ -1,7 +1,9 @@
-use crate::widgets::{RippleButtonColors, ripple_button, styled_icon};
-use crate::services::Colors;
+use iced::{Element, Task};
 
-use iced::{Task, Element};
+use crate::{
+    services::Colors,
+    widgets::{RippleButtonColors, ripple_button, styled_icon},
+};
 
 // TODO: Make this a damn launcher and actually wire this button to do something!
 
@@ -10,15 +12,18 @@ pub struct LauncherButton;
 
 #[derive(Debug, Clone)]
 pub enum Message {
-    Activation
+    Activation,
 }
 
 impl LauncherButton {
     pub const SIZE: u32 = 40;
 
-    pub fn update(&mut self, message: Message) -> Task<Message> {
+    pub fn update(
+        &mut self,
+        message: Message,
+    ) -> Task<Message> {
         match message {
-            Message::Activation => Task::none()
+            Message::Activation => Task::none(),
         }
     }
 

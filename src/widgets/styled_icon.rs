@@ -23,22 +23,34 @@ pub fn styled_icon() -> StyledIcon {
 }
 
 impl StyledIcon {
-    pub fn material(mut self, icon: &str) -> Self {
+    pub fn material(
+        mut self,
+        icon: &str,
+    ) -> Self {
         self.material = Some(icon.to_string());
         self
     }
 
-    pub fn nerd(mut self, icon: &str) -> Self {
+    pub fn nerd(
+        mut self,
+        icon: &str,
+    ) -> Self {
         self.nerd = Some(icon.to_string());
         self
     }
 
-    pub fn size(mut self, size: f32) -> Self {
+    pub fn size(
+        mut self,
+        size: f32,
+    ) -> Self {
         self.size = size;
         self
     }
 
-    pub fn color(mut self, color: impl Into<Color>) -> Self {
+    pub fn color(
+        mut self,
+        color: impl Into<Color>,
+    ) -> Self {
         self.color = color.into();
         self
     }

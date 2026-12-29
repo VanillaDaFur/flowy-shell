@@ -114,7 +114,10 @@ impl<'a, Message> Widget<Message, Theme, Renderer> for OnlyBody<'a, Message> {
         vec![Tree::new(&self.content)]
     }
 
-    fn diff(&self, tree: &mut Tree) {
+    fn diff(
+        &self,
+        tree: &mut Tree,
+    ) {
         tree.diff_children(std::slice::from_ref(&self.content));
     }
 

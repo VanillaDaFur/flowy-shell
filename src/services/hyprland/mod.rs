@@ -1,8 +1,10 @@
 mod events;
 mod ipc;
+mod xkb;
+
+pub mod clients;
 pub mod keyboard;
 pub mod workspaces;
-mod xkb;
 
 use iced::Subscription;
 pub use keyboard::{Keyboard, Keyboards};

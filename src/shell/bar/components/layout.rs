@@ -29,7 +29,7 @@ pub fn view<'a>() -> Element<'a, Message> {
 
     ripple_button(
         text(label)
-        .color(colors.on_surface)
+            .color(colors.on_surface)
             .font(Font::with_name("Readex Pro"))
             .size(16)
             .width(Length::Fill)

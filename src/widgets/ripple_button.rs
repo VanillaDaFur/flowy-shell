@@ -41,7 +41,7 @@ pub struct RippleButton<'a, Message> {
 }
 
 pub fn ripple_button<'a, Message: 'a>(
-    content: impl Into<Element<'a, Message>>,
+    content: impl Into<Element<'a, Message>>
 ) -> RippleButton<'a, Message> {
     RippleButton {
         content: container(content).center(Length::Fill).into(),
@@ -67,67 +67,106 @@ struct State {
 }
 
 impl<'a, Message> RippleButton<'a, Message> {
-    pub fn toggled(mut self, toggled: bool) -> Self {
+    pub fn toggled(
+        mut self,
+        toggled: bool,
+    ) -> Self {
         self.toggled = toggled;
         self
     }
 
-    pub fn width(mut self, width: impl Into<Length>) -> Self {
+    pub fn width(
+        mut self,
+        width: impl Into<Length>,
+    ) -> Self {
         self.width = width.into();
         self
     }
 
-    pub fn height(mut self, height: impl Into<Length>) -> Self {
+    pub fn height(
+        mut self,
+        height: impl Into<Length>,
+    ) -> Self {
         self.height = height.into();
         self
     }
 
-    pub fn padding(mut self, padding: impl Into<Padding>) -> Self {
+    pub fn padding(
+        mut self,
+        padding: impl Into<Padding>,
+    ) -> Self {
         self.padding = padding.into();
         self
     }
 
-    pub fn on_press(mut self, message: Message) -> Self {
+    pub fn on_press(
+        mut self,
+        message: Message,
+    ) -> Self {
         self.on_press = Some(message);
         self
     }
 
-    pub fn on_right_press(mut self, message: Message) -> Self {
+    pub fn on_right_press(
+        mut self,
+        message: Message,
+    ) -> Self {
         self.on_right_press = Some(message);
         self
     }
 
-    pub fn on_middle_press(mut self, message: Message) -> Self {
+    pub fn on_middle_press(
+        mut self,
+        message: Message,
+    ) -> Self {
         self.on_middle_press = Some(message);
         self
     }
 
-    pub fn on_release(mut self, message: Message) -> Self {
+    pub fn on_release(
+        mut self,
+        message: Message,
+    ) -> Self {
         self.on_release = Some(message);
         self
     }
 
-    pub fn colors(mut self, colors: RippleButtonColors) -> Self {
+    pub fn colors(
+        mut self,
+        colors: RippleButtonColors,
+    ) -> Self {
         self.colors = Some(colors);
         self
     }
 
-    pub fn radius(mut self, radius: f32) -> Self {
+    pub fn radius(
+        mut self,
+        radius: f32,
+    ) -> Self {
         self.radius = Some(radius);
         self
     }
 
-    pub fn radius_toggled(mut self, radius: f32) -> Self {
+    pub fn radius_toggled(
+        mut self,
+        radius: f32,
+    ) -> Self {
         self.radius_toggled = Some(radius);
         self
     }
 
-    pub fn override_content_color(mut self, override_color: bool) -> Self {
+    pub fn override_content_color(
+        mut self,
+        override_color: bool,
+    ) -> Self {
         self.override_content_color = override_color;
         self
     }
 
-    fn resolve_colors(&self, hovered: bool) -> (Color, Color) {
+    fn resolve_colors(
+        &self,
+        hovered: bool,
+    ) -> (Color, Color) {
         let default_colors = Colors::get();
 
         let (default_bg, default_fg) = match (self.toggled, hovered) {
@@ -175,7 +214,10 @@ impl<'a, Message: Clone + 'a> Widget<Message, iced::Theme, iced::Renderer>
         vec![Tree::new(&self.content)]
     }
 
-    fn diff(&self, tree: &mut Tree) {
+    fn diff(
+        &self,
+        tree: &mut Tree,
+    ) {
         tree.diff_children(std::slice::from_ref(&self.content));
     }
 

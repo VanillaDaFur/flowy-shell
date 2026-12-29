@@ -61,7 +61,10 @@ impl Bar {
         (bar, layers)
     }
 
-    pub fn update(&mut self, message: Message) -> Task<Message> {
+    pub fn update(
+        &mut self,
+        message: Message,
+    ) -> Task<Message> {
         match message {
             Message::Components(message) => self
                 .components
@@ -70,7 +73,10 @@ impl Bar {
         }
     }
 
-    pub fn view(&self, id: window::Id) -> Option<Element<'_, Message>> {
+    pub fn view(
+        &self,
+        id: window::Id,
+    ) -> Option<Element<'_, Message>> {
         match self.windows.get(&id)? {
             BarWindowKind::TopBar => Some(Self::horizontal(self, false)),
             BarWindowKind::BottomBarFiller => Some(Self::horizontal(self, true)),
@@ -85,7 +91,10 @@ impl Bar {
             .map(Message::Components)
     }
 
-    fn horizontal(&self, bottom: bool) -> Element<'_, Message> {
+    fn horizontal(
+        &self,
+        bottom: bool,
+    ) -> Element<'_, Message> {
         let shape = shape::view(Shape {
             bar_height: if bottom {
                 Self::BAR_FILLER_SIZE
@@ -112,7 +121,10 @@ impl Bar {
         stack![shape, bar_area].into()
     }
 
-    fn vertical(&self, right: bool) -> Element<'_, Message> {
+    fn vertical(
+        &self,
+        right: bool,
+    ) -> Element<'_, Message> {
         let (width, content) = if right {
             (Self::BAR_FILLER_SIZE, Space::new().into())
         } else {

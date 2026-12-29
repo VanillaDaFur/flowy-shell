@@ -1,9 +1,10 @@
+use std::sync::{Arc, LazyLock, RwLock};
+
 use iced::{
     Subscription,
     futures::{SinkExt, channel::mpsc::Sender},
 };
 use serde::Deserialize;
-use std::sync::{Arc, LazyLock, RwLock};
 use tokio::sync::broadcast::error::RecvError;
 
 use super::{
@@ -86,7 +87,10 @@ impl Workspace {
         self.id.is_none()
     }
 
-    fn matches(&self, key: &WorkspaceKey) -> bool {
+    fn matches(
+        &self,
+        key: &WorkspaceKey,
+    ) -> bool {
         match key {
             WorkspaceKey::Id(id) => self.id == Some(*id),
             WorkspaceKey::Special(address) => &self.address == address,

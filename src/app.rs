@@ -32,7 +32,10 @@ impl App {
         String::from("flowy")
     }
 
-    pub fn update(&mut self, message: Message) -> Task<Message> {
+    pub fn update(
+        &mut self,
+        message: Message,
+    ) -> Task<Message> {
         match message {
             Message::Bar(message) => self.bar.update(message).map(Message::Bar),
             Message::Services(message) => {
@@ -50,14 +53,20 @@ impl App {
         ])
     }
 
-    pub fn style(&self, theme: &iced::Theme) -> iced::theme::Style {
+    pub fn style(
+        &self,
+        theme: &iced::Theme,
+    ) -> iced::theme::Style {
         iced::theme::Style {
             background_color: Color::TRANSPARENT,
             text_color: theme.palette().text,
         }
     }
 
-    pub fn view(&self, id: window::Id) -> Element<'_, Message> {
+    pub fn view(
+        &self,
+        id: window::Id,
+    ) -> Element<'_, Message> {
         self.bar
             .view(id)
             .map(|el| el.map(Message::Bar))

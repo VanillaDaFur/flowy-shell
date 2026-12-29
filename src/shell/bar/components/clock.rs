@@ -43,7 +43,10 @@ impl Clock {
         )
     }
 
-    pub fn update(&mut self, message: Message) {
+    pub fn update(
+        &mut self,
+        message: Message,
+    ) {
         match message {
             Message::Tick => {
                 let (hours, minutes, date) = Self::format_parts(Local::now());

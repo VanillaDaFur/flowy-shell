@@ -4,12 +4,13 @@ pub mod launcher_button;
 pub mod layout;
 pub mod workspaces;
 
-use super::Bar;
 use iced::{
     Element, Length, Subscription, Task,
     alignment::{Horizontal, Vertical},
     widget::{column, container, row, stack},
 };
+
+use super::Bar;
 
 #[derive(Default)]
 pub struct Components {
@@ -27,7 +28,10 @@ pub enum Message {
 }
 
 impl Components {
-    pub fn update(&mut self, message: Message) -> Task<Message> {
+    pub fn update(
+        &mut self,
+        message: Message,
+    ) -> Task<Message> {
         match message {
             Message::Clock(msg) => {
                 self.clock.update(msg);
