@@ -119,7 +119,7 @@ impl WorkspacesWidget {
     ) -> Color {
         if workspace.focused {
             colors.on_surface.into()
-        } else if workspace.id.is_none() {
+        } else if workspace.is_special() {
             colors.tertiary.into()
         } else {
             colors.on_surface_variant.into()
@@ -132,7 +132,7 @@ impl WorkspacesWidget {
     ) -> Color {
         if workspace.focused {
             colors.primary.into()
-        } else if workspace.id.is_none() {
+        } else if workspace.is_special() {
             colors.tertiary.into()
         } else {
             colors.surface_container_high.into()
@@ -144,7 +144,7 @@ impl WorkspacesWidget {
 
         if workspace.focused {
             (width, 16.0)
-        } else if workspace.id.is_none() {
+        } else if workspace.is_special() {
             (width, 8.0)
         } else {
             (width, width)
